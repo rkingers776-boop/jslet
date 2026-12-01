@@ -1,3 +1,29 @@
+# jslet header rules.
+#
+# TWO CLOUDFLARE BEHAVIOURS, both measured in production:
+#
+# 1. Cache-Control is CONCATENATED across matching rules, not replaced. With a
+#    /* value of 300 and a /style.css value of 3600 the response came back as
+#      "public, max-age=300, stale-while-revalidate=3600, public, max-age=3600, ..."
+#    A repeated max-age directive is ambiguous for browsers, so a /* Cache-Control
+#    can never be overridden by a more specific rule. That is why /* below sets
+#    NO Cache-Control at all.
+#
+# 2. Content-Security-Policy, by contrast, IS replaced: /embed/* returns a single
+#    policy carrying frame-ancestors *.
+#
+# With no /* Cache-Control, the asset layer applies its own HTML default:
+#   public, max-age=0, must-revalidate
+# which is exactly right for pages -- every view revalidates by ETag (a cheap
+# 304), so a deploy is visible immediately with no stale window.
+#
+# SECURITY headers must stay inside /* only. X-Frame-Options and CSP
+# frame-ancestors must NEVER be added there: they would also attach to /embed/*
+# responses and block all third-party iframing.
+#
+# Static files are matched by exact path, not /*.css: Cloudflare only supports a
+# trailing splat, so /*.css would never match.
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -6,22 +32,14 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self';
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  Cache-Control: public, max-age=300, stale-while-revalidate=3600
 
-# NOTE: matching rules are additive, and when the same header appears in more
-# than one rule the LATER rule wins. Security headers therefore live only in the
-# /* block above. X-Frame-Options and CSP frame-ancestors must NEVER be added
-# there: they would attach to /embed/* responses and block all third-party
-# iframing. Embed pages carry their own policy below.
-
-# Cache tiers. The /* rule above is the HTML floor (300s): every page URL is an
-# extensionless asset path (/ebs-volume-cost), so a per-page rule is impossible
-# and /* is the only thing that covers them. Short TTL is correct for HTML —
-# content freshness is signalled by <lastmod> and an ETag revalidation is cheap.
-# Static files are listed by exact path rather than /*.css because Cloudflare
-# only supports a trailing splat; /*.css would not match.
+# HTML is intentionally absent from this list: page URLs are extensionless
+# (/about, /ebs-volume-cost), so no rule can target them individually and any
+# /*-wide Cache-Control would be concatenated into every asset rule below.
+# Leaving HTML to the asset-layer default (max-age=0, must-revalidate) is both
+# simpler and stricter than the 300s it replaces.
 #
-# Style and script are 1h, not 1d: they carry no content hash, so a long TTL
+# Style and script get 1h, not 1d: they carry no content hash, so a long TTL
 # would keep serving stale CSS/JS to returning visitors after a deploy. Images
 # and icons rarely change and get a week.
 
@@ -74,7 +92,8 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 # Embeds are third-party iframe payloads; 1h keeps them fresh without
-# revalidating on every host page view.
+# revalidating on every host page view. This CSP replaces the /* one because it
+# is declared later -- it must keep frame-ancestors * or every embed breaks.
 /embed/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-ancestors *;
