@@ -8,12 +8,73 @@
   Cross-Origin-Resource-Policy: same-origin
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
 
-# Pricing assumptions and research pages change more often than static assets.
-# A short shared cache avoids serving yesterday's model as current guidance.
-# NOTE: Cloudflare Pages combines headers from ALL matching rules (additive,
-# not override). X-Frame-Options and CSP frame-ancestors must therefore NOT be
-# set in the /* rule above — they would also attach to /embed/* responses and
-# block all third-party iframing. Embed pages get their own policy below.
+# NOTE: matching rules are additive, and when the same header appears in more
+# than one rule the LATER rule wins. Security headers therefore live only in the
+# /* block above. X-Frame-Options and CSP frame-ancestors must NEVER be added
+# there: they would attach to /embed/* responses and block all third-party
+# iframing. Embed pages carry their own policy below.
 
+# Cache tiers. The /* rule above is the HTML floor (300s): every page URL is an
+# extensionless asset path (/ebs-volume-cost), so a per-page rule is impossible
+# and /* is the only thing that covers them. Short TTL is correct for HTML —
+# content freshness is signalled by <lastmod> and an ETag revalidation is cheap.
+# Static files are listed by exact path rather than /*.css because Cloudflare
+# only supports a trailing splat; /*.css would not match.
+#
+# Style and script are 1h, not 1d: they carry no content hash, so a long TTL
+# would keep serving stale CSS/JS to returning visitors after a deploy. Images
+# and icons rarely change and get a week.
+
+/style.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/nav.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/llm-hardware-data.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/manifest.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/search-index.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Discovery files are polled by crawlers (Google, AI agents). 10 minutes keeps
+# them fresh without hitting the origin on every fetch.
+/robots.txt
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/sitemap.txt
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/rss.xml
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/llms.txt
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+# Images and icons: effectively immutable filenames, safe to hold for a week.
+/og-image.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon-32.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Embeds are third-party iframe payloads; 1h keeps them fresh without
+# revalidating on every host page view.
 /embed/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-ancestors *;
