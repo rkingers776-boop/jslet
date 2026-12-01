@@ -11,7 +11,7 @@
     '  <div class="jslet-header-inner">',
     '    <a class="jslet-wordmark" href="/" aria-label="jslet home">',
     '      <span class="jslet-wordmark-name">jslet</span>',
-    '      <span class="jslet-wordmark-scope">Cloud &amp; AI cost engineering</span>',
+    '      <span class="jslet-wordmark-scope">Cloud &amp; AI cost engineering · 126 tools</span>',
     '    </a>',
     '    <nav class="jslet-primary-nav" aria-label="Primary navigation">',
     '      <a href="/cloud-quotas">Cloud FinOps</a>',
