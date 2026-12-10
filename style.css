@@ -2184,9 +2184,11 @@ html.dark-theme .decision-button--quiet { border-color: #52657a; color: #d5e2f0;
 
     /* Phones pin only the first row. The links row is 44px of the bar and the
        reader almost never needs it mid-article, so it folds away as soon as the
-       page scrolls: the pinned bar drops from 102px to 58px. It returns at the
-       top of the page, and on :focus-within so tabbing to a link still reveals
-       it instead of moving focus into a clipped box. */
+       page scrolls: the pinned bar drops from 102px to 60px. It returns at the
+       top of the page. visibility (delayed until the fade ends) keeps the links
+       out of the tab order while they are gone -- a focusable but invisible link
+       would make the browser scroll to the element's static position, i.e. jump
+       the page to the top. */
     .jslet-primary-nav {
         max-height: 44px;
         transition: max-height .2s ease, opacity .14s ease, padding-top .2s ease;
@@ -2196,12 +2198,8 @@ html.dark-theme .decision-button--quiet { border-color: #52657a; color: #d5e2f0;
         opacity: 0;
         padding-top: 0;
         overflow: hidden;
-    }
-    #site-nav.is-compact .jslet-primary-nav:focus-within {
-        max-height: 44px;
-        opacity: 1;
-        padding-top: 4px;
-        overflow-x: auto;
+        visibility: hidden;
+        transition: max-height .2s ease, opacity .14s ease, padding-top .2s ease, visibility 0s linear .2s;
     }
     @media (prefers-reduced-motion: reduce) {
         .jslet-primary-nav { transition: none; }
@@ -2213,6 +2211,25 @@ html.dark-theme .decision-button--quiet { border-color: #52657a; color: #d5e2f0;
     .decision-research-grid { gap: 30px; }
     .decision-research-grid p:not(.decision-tag) { min-height: 0; }
     .decision-section-heading { align-items: flex-start; flex-direction: column; }
+}
+
+/* Desktops: same idea, different axis. The links share the single row with the
+   wordmark, so they fade rather than fold. Deliberately no width animation:
+   max-width would have to start from 100% of the bar, spend most of its duration
+   doing nothing, then snap, and collapsing the box would slide the actions
+   around. Fading keeps the bar's geometry fixed, so nothing below or beside it
+   moves while you read. */
+@media (min-width: 661px) {
+    .jslet-primary-nav { transition: opacity .18s ease; }
+    #site-nav.is-compact .jslet-primary-nav {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .18s ease, visibility 0s linear .18s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .jslet-primary-nav { transition: none; }
+    }
 }
 
 /* ══════════════════════════════════════════════════════════════
