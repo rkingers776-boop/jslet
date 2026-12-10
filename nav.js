@@ -57,4 +57,34 @@
       applyTheme(next);
     });
   }
+
+  /* Phones pin only the first row of the bar: the links row folds once the page
+     is scrolled and unfolds near the top. The 80 / 40 pair is hysteresis, so a
+     trackpad settling at the threshold cannot make the bar flicker. Desktop
+     ignores the class entirely (the rule lives in a max-width:660px block). */
+  var compactMQ = window.matchMedia ? window.matchMedia('(max-width: 660px)') : null;
+  var queued = false;
+
+  function syncCompactNav() {
+    if (!compactMQ || !compactMQ.matches) {
+      nav.classList.remove('is-compact');
+      return;
+    }
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (y > 80) nav.classList.add('is-compact');
+    else if (y < 40) nav.classList.remove('is-compact');
+  }
+
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(function () { syncCompactNav(); queued = false; });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  if (compactMQ) {
+    if (compactMQ.addEventListener) compactMQ.addEventListener('change', syncCompactNav);
+    else if (compactMQ.addListener) compactMQ.addListener(syncCompactNav);
+  }
+  syncCompactNav();
 }());

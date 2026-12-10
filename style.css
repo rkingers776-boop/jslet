@@ -66,10 +66,10 @@ a {
 html[data-theme="dark"] #site-nav,
 html.dark-theme #site-nav { background: #191919; }
 
-/* Anchor jumps must clear the now-pinned bar; measured height is 68px on
-   desktop and ~104px when the mobile nav wraps to a second line. */
+/* Anchor jumps must clear the pinned bar: 68px on desktop, and 58px on phones
+   where the bar folds to its first row once the page scrolls (see .is-compact). */
 html { scroll-padding-top: 84px; }
-@media (max-width: 760px) { html { scroll-padding-top: 120px; } }
+@media (max-width: 660px) { html { scroll-padding-top: 74px; } }
 
 .jslet-header {
     position: static;
@@ -2181,6 +2181,31 @@ html.dark-theme .decision-button--quiet { border-color: #52657a; color: #d5e2f0;
     .jslet-primary-nav a { padding-left: 0; padding-right: 14px; }
     .jslet-nav-utility { display: none; }
     .jslet-nav-actions { margin-left: auto; }
+
+    /* Phones pin only the first row. The links row is 44px of the bar and the
+       reader almost never needs it mid-article, so it folds away as soon as the
+       page scrolls: the pinned bar drops from 102px to 58px. It returns at the
+       top of the page, and on :focus-within so tabbing to a link still reveals
+       it instead of moving focus into a clipped box. */
+    .jslet-primary-nav {
+        max-height: 44px;
+        transition: max-height .2s ease, opacity .14s ease, padding-top .2s ease;
+    }
+    #site-nav.is-compact .jslet-primary-nav {
+        max-height: 0;
+        opacity: 0;
+        padding-top: 0;
+        overflow: hidden;
+    }
+    #site-nav.is-compact .jslet-primary-nav:focus-within {
+        max-height: 44px;
+        opacity: 1;
+        padding-top: 4px;
+        overflow-x: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .jslet-primary-nav { transition: none; }
+    }
     .decision-shell { width: min(100% - 32px, 1120px); }
     .decision-workflows, .decision-research-grid, .decision-footer-grid { grid-template-columns: 1fr; }
     .decision-workflow { min-height: auto; padding: 24px 0; }
