@@ -288,21 +288,21 @@ standard      = 632 &times; $0.05 = $31.60 / month
 
             <p>The error is bounded and worth understanding rather than eliminating. The lower bound is the size of the live data, since the first snapshot already contains every written block. The upper bound is the total bytes written since the chain began, which for a heavy writer can be several times the dataset. Real workloads land between the two, and a figure derived from this page should be read as the shape of the bill rather than a quote.</p>
 
-            <p>What is not modelled, and belongs in any real estimate: incremental snapshot copies to another region, which bill data transfer plus destination storage and are priced separately; Fast Snapshot Restore at $0.75 per DSU-hour, charged for as long as the feature is enabled rather than per restore; EBS direct API request charges for block-level backup tools; and the 30 GiB of free snapshot storage per account, which is not subtracted for the same reason as everywhere else on this site.</p>
+            <p>What is not modelled, and belongs in any real estimate: incremental snapshot copies to another region, which bill data transfer plus destination storage and are priced separately; Fast Snapshot Restore at $0.75 per DSU-hour, charged for as long as the feature is enabled rather than per restore; EBS direct API request charges for block-level backup tools; and the 1 GB of free snapshot storage the AWS Free Tier includes, which is not subtracted for the same reason as everywhere else on this site.</p>
 
             <p>The cheapest change to most backup bills is not a tier and not a tool. It is asking which of the retained snapshots would ever be restored, and deleting the chain behind the answer.</p>
         </section>
 
         <section class="seo-section" id="pricing-basis">
             <h2>Pricing Basis, Sources &amp; Assumptions</h2>
-            <p>Every rate on this page is a <strong>published vendor list price</strong> &mdash; no negotiated discounts, private pricing, savings plans, credits or enterprise agreements. Totals are in <strong>USD</strong> and exclude tax. Rates were last checked against the sources below on <time datetime="2026-11-16">2026-11-16</time>.</p>
+            <p>Every rate on this page is a <strong>published vendor list price</strong> &mdash; no negotiated discounts, private pricing, savings plans, credits or enterprise agreements. Totals are in <strong>USD</strong> and exclude tax. Rates were last checked against the sources below on <time datetime="2026-12-28">2026-12-28</time>.</p>
             <table class="cost-table">
                 <thead><tr><th>Pricing input</th><th>Basis used on this page</th></tr></thead>
                 <tbody>
                     <tr><td><strong>Source</strong></td><td><a href="https://aws.amazon.com/ebs/pricing/" rel="nofollow noopener" target="_blank">Amazon EBS pricing</a> for the snapshot billing rules, the 90-day archive minimum, the early-delete charge and the temporary-restore behaviour, cross-checked against the <a href="https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ebs.json" rel="nofollow noopener" target="_blank">AWS price list feed for EBS</a> for the exact us-east-1 rates: $0.05 per GiB-month for standard snapshot storage, $0.0125 per GiB-month for archive storage and $0.03 per GB for archive retrieval.</td></tr>
                     <tr><td><strong>Region</strong></td><td>US East (N. Virginia), us-east-1. Other regions are priced higher and the difference is not modelled here.</td></tr>
                     <tr><td><strong>Currency</strong></td><td>USD &mdash; list price, tax excluded</td></tr>
-                    <tr><td><strong>Last checked</strong></td><td><time datetime="2026-11-16">2026-11-16</time> &mdash; all three snapshot rates plus the 90-day minimum were re-read from both sources on this date.</td></tr>
+                    <tr><td><strong>Last checked</strong></td><td><time datetime="2026-12-28">2026-12-28</time> &mdash; the three snapshot rates ($0.05, $0.0125, $0.03), the 90-day minimum and the $0.75 per DSU-hour Fast Snapshot Restore rate were re-read from the AWS price list feed (published 2026-12-24) and the EBS pricing page on this date.</td></tr>
                 </tbody>
             </table>
             <h3>Modelling assumptions</h3>
@@ -312,7 +312,7 @@ standard      = 632 &times; $0.05 = $31.60 / month
                 <li><strong>Empty blocks.</strong> Never counted. Storage is driven by data in use, not by provisioned volume size, and provisioned size is asked for only to show the contrast.</li>
                 <li><strong>Deletion behaviour.</strong> The model prices retained snapshots only, and does not attempt to model the block-level reference counting that makes mid-chain deletion a no-op. Treat deletions as reclaiming storage only when the whole chain goes.</li>
                 <li><strong>Archive floor.</strong> A 90-day minimum applies per archived snapshot. Early deletion bills the remainder of the minimum, rounded down to the nearest hour.</li>
-                <li><strong>Restores.</strong> Priced at $0.03 per GB of retrieved snapshot, charged per restore event. The restored copy's standard-tier storage during the restore window is excluded because the window is user-chosen and typically days, not months.</li>
+                <li><strong>Restores.</strong> Priced at $0.03 per GB of the snapshot being retrieved — the logical size of one snapshot, modelled as the data in use — charged per restore event, not against the whole retained chain. The restored copy's standard-tier storage during the restore window is excluded because the window is user-chosen and typically days, not months.</li>
                 <li><strong>Excluded.</strong> Cross-region snapshot copy, Fast Snapshot Restore, EBS direct APIs, lifecycle policies, the free tier, and any committed-use discount.</li>
             </ul>
         </section>
@@ -376,7 +376,7 @@ standard      = 632 &times; $0.05 = $31.60 / month
 
     <script>
     (function () {
-        // 2026-11-16 核对的 us-east-1 公开牌价（AWS 价目 feed + EBS 定价页）
+        // 2026-12-28 复核的 us-east-1 公开牌价（AWS 价目 feed，2026-12-24 发布 + EBS 定价页）
         var STD_GB = 0.05;         // 标准层每 GiB-月
         var ARCHIVE_GB = 0.0125;   // 归档层每 GiB-月
         var RETRIEVAL_GB = 0.03;   // 归档取回每 GB
@@ -423,7 +423,8 @@ standard      = 632 &times; $0.05 = $31.60 / month
                     // 提前删除仍按剩余留存天数计费，30 天=1 个月
                     floorCost = stored * rate * (ARCHIVE_MIN_DAYS - retention) / 30;
                 }
-                retrievalCost = stored * restores * RETRIEVAL_GB;
+                // 取回费按「被取回的那一份快照」的逻辑体量计，不是整条链的 stored
+                retrievalCost = used * restores * RETRIEVAL_GB;
             }
 
             var perVol = storageCost + floorCost + retrievalCost;

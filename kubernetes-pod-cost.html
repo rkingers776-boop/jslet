@@ -19,7 +19,7 @@
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Kubernetes Pod Cost Calculator — jslet">
-    <meta name="twitter:description" content="K8s per-pod cost: 0.5 vCPU + 1 GB = $17.50/mo per replica. Fleet cost, waste analysis, EKS/GKE/AKS presets.">
+    <meta name="twitter:description" content="K8s per-pod cost: 0.5 vCPU + 1 GiB = $14.76/mo per replica. Fleet cost, waste analysis, EKS/GKE/AKS presets.">
     <meta name="twitter:image" content="https://www.jslet.com/og-image.png">
     <link rel="canonical" href="https://www.jslet.com/kubernetes-pod-cost">
     <style>
@@ -59,7 +59,7 @@
       "name": "How do I calculate the cost of a Kubernetes pod?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Multiply the pod's vCPU request by the per-core price and the memory request by the per-GB price, then multiply by the number of replicas and by 730 hours per month. A pod requesting 0.5 vCPU and 1 GB of memory at industry-average rates ($21/core/month, $7/GB/month) costs (0.5 x 21 + 1 x 7) = $17.50 per replica per month, or $52.50/month for three replicas."
+        "text": "Multiply the pod's vCPU request by the per-core price and the memory request by the per-GiB price, then multiply by the number of replicas. A pod requesting 0.5 vCPU and 1 GiB of memory at the industry-average rates ($24.05 per core-month, $2.73 per GiB-month) costs (0.5 x 24.05 + 1 x 2.73) = $14.76 per replica per month, or $44.27/month for three replicas."
       }
     },
     {
@@ -67,7 +67,7 @@
       "name": "How much does Kubernetes cost per vCPU and per GB of memory in 2026?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Industry averages across EKS, GKE, and AKS are about $21 per vCPU core per month and $7 per GB of memory per month. By provider: EKS runs about $22/core and $6.50/GB, GKE $21/core and $7/GB, AKS $20/core and $7.50/GB. Managed control planes add roughly $73/month per cluster on EKS and GKE (Azure AKS does not charge for the control plane)."
+        "text": "Industry averages across EKS, GKE, and AKS are about $24.05 per vCPU core per month and $2.73 per GiB of memory per month. By provider: EKS $25.29/core and $2.87/GiB, GKE $22.77/core and $2.58/GiB, AKS $24.09/core and $2.74/GiB. Managed control planes add $0.10 per cluster-hour, about $73/month, on EKS and GKE; AKS is free on the Free tier and $73/month on the Standard tier."
       }
     },
     {
@@ -91,7 +91,7 @@
       "name": "How do I convert milliCPU to vCPU for cost calculation?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "1,000 millicores equals 1 vCPU. A pod requesting 250m CPU is 0.25 vCPU; 2,000m is 2 vCPU. Convert milli to cores before multiplying by the per-core price: 250m x $21/core/month = $5.25/month per replica. See the milliCPU-to-cores converter for the full table."
+        "text": "1,000 millicores equals 1 vCPU. A pod requesting 250m CPU is 0.25 vCPU; 2,000m is 2 vCPU. Convert milli to cores before multiplying by the per-core price: 250m x $24.05/core/month = $6.01/month per replica. See the milliCPU-to-cores converter for the full table."
       }
     }
   ]
@@ -106,7 +106,7 @@
     <div class="container" id="main-content">
         <header style="margin-bottom: 24px;">
             <h1>Kubernetes <span>Pod Cost</span></h1>
-            <p style="font-size:1.02rem; color:var(--text-secondary); max-width:720px;">A pod requesting 0.5 vCPU and 1 GB costs <strong>$17.50/month per replica</strong> — and at 30% utilization you are paying for 70% you never use. Model your fleet, then find the waste.</p>
+            <p style="font-size:1.02rem; color:var(--text-secondary); max-width:720px;">A pod requesting 0.5 vCPU and 1 GiB costs <strong>$14.76/month per replica</strong> — and at 30% utilization you are paying for 70% you never use. Model your fleet, then find the waste.</p>
         </header>
 
         <main style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
@@ -128,14 +128,14 @@
                     <div class="input-group">
                         <label for="provider">Provider pricing</label>
                         <select class="unit-input" id="provider">
-                            <option value="avg" selected>Industry average ($21/core · $7/GB)</option>
-                            <option value="eks">AWS EKS ($22/core · $6.50/GB)</option>
-                            <option value="gke">GKE ($21/core · $7/GB)</option>
-                            <option value="aks">Azure AKS ($20/core · $7.50/GB)</option>
+                            <option value="avg" selected>Industry average ($24.05/core · $2.73/GiB)</option>
+                            <option value="eks">AWS EKS ($25.29/core · $2.87/GiB)</option>
+                            <option value="gke">GKE ($22.77/core · $2.58/GiB)</option>
+                            <option value="aks">Azure AKS ($24.09/core · $2.74/GiB)</option>
                         </select>
                     </div>
                 </div>
-                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">Rates are monthly per core and per GB, based on 2026 industry averages across the big three providers. Convert milliCPU with the <a href="/kubernetes-milli-cpu-to-cores">milliCPU → cores converter</a>.</p>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">Rates are per core-month and per GiB-month, solved from each provider's published on-demand price for a 2 vCPU / 8 GiB general-purpose node and its 2 vCPU / 16 GiB high-memory sibling (checked 2026-12-28). Convert milliCPU with the <a href="/kubernetes-milli-cpu-to-cores">milliCPU → cores converter</a>.</p>
             </div>
 
             <div class="calculator-card" style="grid-column: 1 / -1;">
@@ -156,7 +156,7 @@
                         <select class="unit-input" id="control">
                             <option value="0">None</option>
                             <option value="73" selected>Managed ($73/mo — EKS/GKE)</option>
-                            <option value="0">AKS (free)</option>
+                            <option value="0">AKS Free tier ($0/mo)</option>
                         </select>
                     </div>
                 </div>
@@ -180,15 +180,15 @@
         </main>
 
         <section style="margin-top: 30px;">
-            <h2 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 16px;">📋 Managed Kubernetes Pricing Reference (2026, monthly)</h2>
+            <h2 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 16px;">📋 Managed Kubernetes Pricing Reference (checked 2026-12-28, monthly)</h2>
             <div style="overflow-x: auto;">
                 <table class="price-table">
-                    <thead><tr><th>Provider</th><th>CPU / core</th><th>Memory / GB</th><th>Control Plane</th></tr></thead>
+                    <thead><tr><th>Provider</th><th>Reference node (on-demand)</th><th>CPU / core-mo</th><th>Memory / GiB-mo</th><th>Control plane</th></tr></thead>
                     <tbody>
-                        <tr><td>AWS EKS</td><td>$22</td><td>$6.50</td><td>$73/cluster</td></tr>
-                        <tr><td>Google GKE</td><td>$21</td><td>$7</td><td>$73/cluster</td></tr>
-                        <tr><td>Azure AKS</td><td>$20</td><td>$7.50</td><td>Free</td></tr>
-                        <tr><td>Industry avg</td><td>$21</td><td>$7</td><td>~$73</td></tr>
+                        <tr><td>AWS EKS</td><td>m7i.large 2 vCPU / 8 GiB · $0.1008/hr</td><td>$25.29</td><td>$2.87</td><td>$0.10/hr (~$73)</td></tr>
+                        <tr><td>Google GKE</td><td>n4-standard-2 2 vCPU / 8 GiB · $0.0907/hr</td><td>$22.77</td><td>$2.58</td><td>$0.10/hr (~$73)</td></tr>
+                        <tr><td>Azure AKS</td><td>D2s_v5 2 vCPU / 8 GiB · $0.096/hr</td><td>$24.09</td><td>$2.74</td><td>Free tier; $0.10/hr Standard</td></tr>
+                        <tr><td>Industry avg</td><td>Mean of the three rows above</td><td>$24.05</td><td>$2.73</td><td>~$73</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -196,7 +196,7 @@
 
         <section class="seo-section">
             <h2>The Pod Cost Model: Requests, Not Usage</h2>
-            <p>Kubernetes bills you for what pods <strong>request</strong>, not what they use. The node is paid whole, and the pod cost is its share of that node — which is why the two numbers that matter are the vCPU and memory requests in the pod spec. The formula is the same one OpenCost, Kubecost, and Harness use: (vCPU &times; per-core price) + (memory GB &times; per-GB price), scaled by replicas and the 730 hours in a month. A microservice requesting 0.5 vCPU and 2 GiB across three replicas lands at roughly $52.50/month before anything else.</p>
+            <p>Kubernetes bills you for what pods <strong>request</strong>, not what they use. The node is paid whole, and the pod cost is its share of that node — which is why the two numbers that matter are the vCPU and memory requests in the pod spec. The formula has the same shape OpenCost and Kubecost use: (vCPU &times; per-core price) + (memory GiB &times; per-GiB price), scaled by replicas and the 730 hours in a month. A microservice requesting 0.5 vCPU and 2 GiB across three replicas lands at roughly $52.46/month before anything else.</p>
             <h3>The Waste Factor</h3>
             <p>Most pods use 20&ndash;40% of what they request. A fleet that requests $1,000/month of resources and runs at 30% utilization is doing about <strong>$300 of real work</strong> — the other $700 is idle allocation you are paying for. The fix is not more hardware; it is right-sizing: run <code>kubectl top pods</code>, compare actual usage to requests, and cut the over-provisioned limits. This is the single largest Kubernetes saving available, and it costs nothing but an afternoon. If you are also wondering how many pods actually fit on a node, the <a href="/pod-density-real">Pod Density briefing</a> covers why the default 110-pod cap is a lie at production workloads.</p>
             <h3>Spot, Control Planes, and the Hidden Line</h3>
@@ -206,21 +206,21 @@
         <!-- pricing-provenance v1 | 5 项口径：来源链接 / 区域 / 币种 / 更新日期 / 假设条件 -->
         <section class="seo-section" id="pricing-basis">
             <h2>Pricing Basis, Sources &amp; Assumptions</h2>
-            <p>Every rate on this page is a <strong>published vendor list price</strong> — no negotiated discounts, private pricing, or credit offsets. Totals are in <strong>USD</strong> and exclude tax. Rates were last checked against the sources below on <time datetime="2026-09-23">2026-09-23</time>.</p>
+            <p>Every rate on this page is a <strong>published vendor list price</strong> — no negotiated discounts, private pricing, or credit offsets. Totals are in <strong>USD</strong> and exclude tax. Rates were last checked against the sources below on <time datetime="2026-12-28">2026-12-28</time>.</p>
             <table class="cost-table">
                 <thead><tr><th>Pricing input</th><th>Basis used on this page</th></tr></thead>
                 <tbody>
-                    <tr><td><strong>Region</strong></td><td>Blended rates for AWS, Google Cloud, and Microsoft Azure in their main US regions (us-east-1, us-central1, East US), selected by the provider preset.</td></tr>
+                    <tr><td><strong>Region</strong></td><td>Each preset uses its own primary US region: AWS US East (N. Virginia) us-east-1, Google Cloud Iowa us-central1, Microsoft Azure East US. The industry average is the mean of the three.</td></tr>
                     <tr><td><strong>Currency</strong></td><td>USD — on-demand list price, tax excluded</td></tr>
-                    <tr><td><strong>Last checked</strong></td><td><time datetime="2026-09-23">2026-09-23</time> — The provider preset rates are blended per-core and per-GB figures derived from published node pricing as of this date — they are not a single provider SKU price, so re-check node pricing before committing to a specific instance family.</td></tr>
+                    <tr><td><strong>Last checked</strong></td><td><time datetime="2026-12-28">2026-12-28</time> — node prices re-read from the vendor price lists on this date: AWS m7i.large $0.1008/hr and r7i.large $0.1323/hr (us-east-1, Linux, on-demand), Google n4-standard-2 $0.0907/hr and n4-highmem-2 $0.11902/hr (us-central1), Azure D2s_v5 $0.096/hr and E2s_v5 $0.126/hr (East US). Control-plane fees re-read the same day. The per-core and per-GiB figures are derived, not quoted SKU prices — re-check node pricing before committing to a specific instance family.</td></tr>
                 </tbody>
             </table>
             <h3>Modelling assumptions</h3>
             <ul style="font-size:0.88rem; line-height:1.85;">
                 <li>Rates are per vCPU and per GiB of memory per month, so a pod is charged for what it <strong>requests</strong>, not for what it uses.</li>
-                <li>Provider presets: industry average $21 per core + $7 per GB; AWS EKS $22 + $6.50; Google GKE $21 + $7; Azure AKS $20 + $7.50.</li>
+                <li>Provider presets are solved, not quoted: each provider's pair (per-core, per-GiB) is the unique solution that reproduces two published on-demand nodes — a 2 vCPU / 8 GiB general-purpose node and its 2 vCPU / 16 GiB high-memory sibling — so the pair prices the reference node exactly. AWS EKS $25.29 + $2.87; Google GKE $22.77 + $2.58; Azure AKS $24.09 + $2.74; industry average $24.05 + $2.73 (mean of the three).</li>
                 <li>Memory is binary throughout, matching Kubernetes resource units: 1 GiB = 1,024 MiB.</li>
-                <li>The control-plane charge is added separately when that toggle is on — managed control planes bill per cluster-hour, not per node.</li>
+                <li>The control-plane charge is added separately when that toggle is on — EKS and GKE bill $0.10 per cluster-hour (about $73/month at 730 hours); AKS bills nothing on the Free tier and $0.10/hour on the Standard tier.</li>
                 <li>Utilisation only drives the waste line. It does not reduce the bill, because Kubernetes reserves the full request whether the container uses it or not.</li>
                 <li>A full month is 730 hours.</li>
             </ul>
@@ -238,6 +238,12 @@
                 <li id="src-3"><strong>Microsoft Azure (2026).</strong> "AKS Concepts — Networking." Node-pool architecture behind the Azure preset. <a href="https://learn.microsoft.com/en-us/azure/aks/concepts-network" target="_blank" rel="noopener">learn.microsoft.com</a></li>
                 <li id="src-4"><strong>Kubernetes (2026).</strong> "Managing Resources for Containers." Requests versus limits, and the resource units (Ki/Mi/Gi) used on this page. <a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" target="_blank" rel="noopener">kubernetes.io</a></li>
                 <li id="src-5"><strong>Kubernetes (2026).</strong> "Reserve Compute Resources for System Daemons." Why allocatable capacity is always lower than node capacity. <a href="https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/" target="_blank" rel="noopener">kubernetes.io</a></li>
+                <li id="src-6"><strong>AWS (2026).</strong> "Amazon EC2 On-Demand Pricing" and the EC2 on-demand price list feed (us-east-1, Linux). Node prices behind the EKS preset: m7i.large $0.1008/hr, r7i.large $0.1323/hr. <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">aws.amazon.com</a></li>
+                <li id="src-7"><strong>Google Cloud (2026).</strong> "Compute Engine machine type pricing — general purpose" (us-central1, on-demand). Node prices behind the GKE preset: n4-standard-2 $0.0907/hr, n4-highmem-2 $0.11902/hr. <a href="https://cloud.google.com/products/compute/pricing/general-purpose" target="_blank" rel="noopener">cloud.google.com</a></li>
+                <li id="src-8"><strong>Microsoft Azure (2026).</strong> "Retail Prices API" (serviceName Virtual Machines, armRegionName eastus, Consumption). Node prices behind the AKS preset: Standard_D2s_v5 $0.096/hr, Standard_E2s_v5 $0.126/hr. <a href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener">prices.azure.com</a></li>
+                <li id="src-9"><strong>AWS (2026).</strong> "Amazon EKS pricing." $0.10 per cluster per hour during standard support. <a href="https://aws.amazon.com/eks/pricing/" target="_blank" rel="noopener">aws.amazon.com</a></li>
+                <li id="src-10"><strong>Google Cloud (2026).</strong> "GKE pricing." $0.10 per cluster per hour cluster management fee. <a href="https://cloud.google.com/kubernetes-engine/pricing" target="_blank" rel="noopener">cloud.google.com</a></li>
+                <li id="src-11"><strong>Microsoft Azure (2026).</strong> "Azure Kubernetes Service pricing." Free tier free, Standard tier $73 per cluster per month. <a href="https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/" target="_blank" rel="noopener">azure.microsoft.com</a></li>
             </ol>
             <p style="font-size:0.8rem; color:var(--text-muted); margin-top:10px;">Vendor list prices change without notice — re-check the linked pages before committing spend. jslet takes no vendor sponsorship and carries no affiliate links; see <a href="/about">about</a>.</p>
         </section>
@@ -310,11 +316,12 @@
         var ctrlEl = document.getElementById('control');
         var card = document.getElementById('results-card');
 
+        // 2026-12-28：由各厂商 2 vCPU/8 GiB 通用节点 + 2 vCPU/16 GiB 高内存兄弟机型牌价解出的 per-core / per-GiB（月）
         var PRICES = {
-            avg: { cpu: 21, mem: 7 },
-            eks: { cpu: 22, mem: 6.5 },
-            gke: { cpu: 21, mem: 7 },
-            aks: { cpu: 20, mem: 7.5 }
+            avg: { cpu: 24.05, mem: 2.73 },
+            eks: { cpu: 25.29, mem: 2.87 },
+            gke: { cpu: 22.77, mem: 2.58 },
+            aks: { cpu: 24.09, mem: 2.74 }
         };
 
         function fmtMoney(n) {
@@ -338,7 +345,7 @@
 
             card.style.display = 'block';
             document.getElementById('results-params').textContent =
-                vcpu + ' vCPU + ' + mem + ' GiB &times; ' + reps + ' replicas · ' +
+                vcpu + ' vCPU + ' + mem + ' GiB \u00d7 ' + reps + ' replicas · ' +
                 (provEl.selectedOptions[0] ? provEl.selectedOptions[0].text.split(' (')[0] : 'avg') +
                 ' pricing · ' + Math.round(util * 100) + '% utilization';
 
